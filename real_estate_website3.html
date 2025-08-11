@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Luxury Homes | Premium Properties</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0F172A',
+            secondary: '#1E293B',
+            accent: '#7C3AED',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom styles */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+    
+    .property-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .property-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .nav-link {
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #7C3AED;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .hero-gradient {
+      background: linear-gradient(135deg, rgba(15,23,42,0.95) 0%, rgba(30,41,59,0.9) 100%);
+    }
+    
+    .search-card {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .image-carousel {
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+    }
+    
+    .image-carousel img {
+      scroll-snap-align: start;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Leaflet map fixes */
+    #map, #modalMap { 
+      height: 100%;
+      z-index: 0;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white font-bold">
+          <i class="fas fa-home"></i>
+        </div>
+        <h1 class="text-xl font-bold text-primary">LuxuryHomes</h1>
+      </div>
+      
+      <nav class="hidden lg:flex items-center gap-8">
+        <a href="#" class="nav-link text-slate-600 hover:text-primary font-medium">Home</a>
+        <a href="#properties" class="nav-link text-slate-600 hover:text-primary font-medium">Properties</a>
+        <a href="#locations" class="nav-link text-slate-600 hover:text-primary font-medium">Locations</a>
+        <a href="#agents" class="nav-link text-slate-600 hover:text-primary font-medium">Agents</a>
+        <a href="#contact" class="nav-link text-slate-600 hover:text-primary font-medium">Contact</a>
+      </nav>
+      
+      <div class="hidden lg:flex items-center gap-4">
+        <button class="px-4 py-2 font-medium text-primary hover:text-accent transition">
+          Sign In
+        </button>
+        <button class="px-4 py-2 bg-accent text-white rounded-lg font-medium hover:bg-purple-700 transition">
+          Register
+        </button>
+      </div>
+      
+      <button id="mobile-menu-button" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 focus:outline-none">
+        <i class="fas fa-bars text-xl text-primary"></i>
+      </button>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t">
+      <div class="container mx-auto px-4 py-3 flex flex-col gap-4">
+        <a href="#" class="py-2 text-slate-600 hover:text-accent font-medium transition">Home</a>
+        <a href="#properties" class="py-2 text-slate-600 hover:text-accent font-medium transition">Properties</a>
+        <a href="#locations" class="py-2 text-slate-600 hover:text-accent font-medium transition">Locations</a>
+        <a href="#agents" class="py-2 text-slate-600 hover:text-accent font-medium transition">Agents</a>
+        <a href="#contact" class="py-2 text-slate-600 hover:text-accent font-medium transition">Contact</a>
+        <div class="pt-2 mt-2 border-t flex flex-col gap-3">
+          <button class="w-full py-2 text-center font-medium text-primary hover:text-accent transition">
+            Sign In
+          </button>
+          <button class="w-full py-2 bg-accent text-white rounded-lg font-medium hover:bg-purple-700 transition">
+            Register
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative h-[600px] bg-slate-900 overflow-hidden">
+    <!-- Background image -->
+    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1800&q=80')] bg-cover bg-center opacity-60"></div>
+    
+    <!-- Gradient overlay -->
+    <div class="absolute inset-0 hero-gradient"></div>
+    
+    <div class="container mx-auto px-4 h-full flex items-center relative z-10">
+      <div class="max-w-2xl text-white fade-in">
+        <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-4">Discover Your Dream Home</h1>
+        <p class="text-lg md:text-xl text-slate-200 mb-8">Explore premium properties in the most sought-after locations. We make finding your perfect home effortless.</p>
+        
+        <div class="flex flex-col sm:flex-row gap-4">
+          <button class="px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-purple-700 transition flex items-center gap-2 justify-center">
+            <i class="fas fa-search"></i> Browse Properties
+          </button>
+          <button class="px-6 py-3 bg-white/10 text-white border border-white/20 rounded-lg font-medium hover:bg-white/20 transition flex items-center gap-2 justify-center">
+            <i class="fas fa-play"></i> Watch Video
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search Section -->
+  <section class="relative z-20 -mt-16">
+    <div class="container mx-auto px-4">
+      <div class="bg-white rounded-xl shadow-xl p-6 search-card">
+        <h2 class="text-xl font-bold text-primary mb-6">Find Your Perfect Property</h2>
+        
+        <form class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+            <select class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+              <option>Any Location</option>
+              <option>Lagos</option>
+              <option>Abuja</option>
+              <option>Port Harcourt</option>
+              <option>Enugu</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Property Type</label>
+            <select class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+              <option>Any Type</option>
+              <option>Apartment</option>
+              <option>Villa</option>
+              <option>Townhouse</option>
+              <option>Office Space</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Price Range</label>
+            <select class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+              <option>Any Price</option>
+              <option>₦50M - ₦100M</option>
+              <option>₦100M - ₦250M</option>
+              <option>₦250M - ₦500M</option>
+              <option>₦500M+</option>
+            </select>
+          </div>
+          
+          <div class="flex items-end">
+            <button class="w-full px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-purple-700 transition flex items-center gap-2 justify-center">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Properties -->
+  <section id="properties" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-primary mb-3">Featured Properties</h2>
+        <p class="text-slate-600 max-w-2xl mx-auto">Explore our curated selection of premium properties in prime locations</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Property 1 -->
+        <div class="property-card bg-white rounded-xl overflow-hidden border border-slate-100">
+          <div class="relative">
+            <div class="image-carousel flex overflow-x-auto snap-mandatory snap-x h-60 w-full">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Luxury Villa" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Luxury Villa Living Room" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Luxury Villa Kitchen" class="flex-none w-full h-full object-cover">
+            </div>
+            <div class="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded-full text-xs font-medium">For Sale</div>
+            <div class="absolute top-3 right-3 bg-white/90 p-2 rounded-full">
+              <i class="far fa-heart text-slate-600 hover:text-red-500 cursor-pointer"></i>
+            </div>
+          </div>
+          
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-bold text-lg text-primary">Luxury Villa in Banana Island</h3>
+              <span class="text-accent font-bold">₦450,000,000</span>
+            </div>
+            
+            <p class="text-slate-600 text-sm mb-4">Stunning 5-bedroom villa with private pool and garden in exclusive Banana Island</p>
+            
+            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bed"></i>
+                <span>5 Beds</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bath"></i>
+                <span>6 Baths</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-ruler-combined"></i>
+                <span>850 sqm</span>
+              </div>
+            </div>
+            
+            <button class="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-primary rounded-lg font-medium transition flex items-center gap-2 justify-center">
+              View Details
+            </button>
+          </div>
+        </div>
+        
+        <!-- Property 2 -->
+        <div class="property-card bg-white rounded-xl overflow-hidden border border-slate-100">
+          <div class="relative">
+            <div class="image-carousel flex overflow-x-auto snap-mandatory snap-x h-60 w-full">
+              <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Modern Apartment" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Modern Apartment Living Room" class="flex-none w-full h-full object-cover">
+            </div>
+            <div class="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded-full text-xs font-medium">For Rent</div>
+            <div class="absolute top-3 right-3 bg-white/90 p-2 rounded-full">
+              <i class="far fa-heart text-slate-600 hover:text-red-500 cursor-pointer"></i>
+            </div>
+          </div>
+          
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-bold text-lg text-primary">Modern Apartment in Lekki</h3>
+              <span class="text-accent font-bold">₦65,000,000</span>
+            </div>
+            
+            <p class="text-slate-600 text-sm mb-4">Stylish 2-bedroom apartment with modern fittings and great natural light</p>
+            
+            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bed"></i>
+                <span>2 Beds</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bath"></i>
+                <span>2 Baths</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-ruler-combined"></i>
+                <span>120 sqm</span>
+              </div>
+            </div>
+            
+            <button class="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-primary rounded-lg font-medium transition flex items-center gap-2 justify-center">
+              View Details
+            </button>
+          </div>
+        </div>
+        
+        <!-- Property 3 -->
+        <div class="property-card bg-white rounded-xl overflow-hidden border border-slate-100">
+          <div class="relative">
+            <div class="image-carousel flex overflow-x-auto snap-mandatory snap-x h-60 w-full">
+              <img src="https://images.unsplash.com/photo-1605146769289-440113cc3d00?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Terrace House" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1600566752229-250ed79470f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Terrace House Interior" class="flex-none w-full h-full object-cover">
+            </div>
+            <div class="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded-full text-xs font-medium">For Sale</div>
+            <div class="absolute top-3 right-3 bg-white/90 p-2 rounded-full">
+              <i class="far fa-heart text-slate-600 hover:text-red-500 cursor-pointer"></i>
+            </div>
+          </div>
+          
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-bold text-lg text-primary">Terrace House in Ikoyi</h3>
+              <span class="text-accent font-bold">₦180,000,000</span>
+            </div>
+            
+            <p class="text-slate-600 text-sm mb-4">Beautiful 3-bedroom terrace house in a quiet neighborhood of Ikoyi</p>
+            
+            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bed"></i>
+                <span>3 Beds</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-bath"></i>
+                <span>3 Baths</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-500 text-sm">
+                <i class="fas fa-ruler-combined"></i>
+                <span>280 sqm</span>
+              </div>
+            </div>
+            
+            <button class="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-primary rounded-lg font-medium transition flex items-center gap-2 justify-center">
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="text-center mt-12">
+        <button class="px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-purple-700 transition flex items-center gap-2 mx-auto">
+          View All Properties <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Locations Section -->
+  <section id="locations" class="py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-primary mb-3">Popular Locations</h2>
+        <p class="text-slate-600 max-w-2xl mx-auto">Explore properties in these sought-after neighborhoods</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Location 1 -->
+        <div class="relative rounded-xl overflow-hidden group h-48">
+          <img src="https://images.unsplash.com/photo-1605152276897-4f618f831968?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Banana Island" class="w-full h-full object-cover transition group-hover:scale-105">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-end p-6">
+            <div>
+              <h3 class="text-white font-bold text-xl mb-1">Banana Island</h3>
+              <p class="text-slate-200">24 Properties</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Location 2 -->
+        <div class="relative rounded-xl overflow-hidden group h-48">
+          <img src="https://images.unsplash.com/photo-1621784563330-caee0a9f5c9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Victoria Island" class="w-full h-full object-cover transition group-hover:scale-105">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-end p-6">
+            <div>
+              <h3 class="text-white font-bold text-xl mb-1">Victoria Island</h3>
+              <p class="text-slate-200">42 Properties</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Location 3 -->
+        <div class="relative rounded-xl overflow-hidden group h-48">
+          <img src="https://images.unsplash.com/photo-1605152276897-4f618f831968?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Lekki Phase 1" class="w-full h-full object-cover transition group-hover:scale-105">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-end p-6">
+            <div>
+              <h3 class="text-white font-bold text-xl mb-1">Lekki Phase 1</h3>
+              <p class="text-slate-200">36 Properties</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Location 4 -->
+        <div class="relative rounded-xl overflow-hidden group h-48">
+          <img src="https://images.unsplash.com/photo-1621784563330-caee0a9f5c9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Asokoro" class="w-full h-full object-cover transition group-hover:scale-105">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-end p-6">
+            <div>
+              <h3 class="text-white font-bold text-xl mb-1">Asokoro</h3>
+              <p class="text-slate-200">18 Properties</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-16 bg-primary text-white">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+        <div>
+          <div class="text-4xl font-bold mb-2">1,250+</div>
+          <p class="text-slate-300">Properties Listed</p>
+        </div>
+        <div>
+          <div class="text-4xl font-bold mb-2">500+</div>
+          <p class="text-slate-300">Happy Clients</p>
+        </div>
+        <div>
+          <div class="text-4xl font-bold mb-2">25+</div>
+          <p class="text-slate-300">Locations</p>
+        </div>
+        <div>
+          <div class="text-4xl font-bold mb-2">10+</div>
+          <p class="text-slate-300">Years Experience</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agents Section -->
+  <section id="agents" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-primary mb-3">Our Trusted Agents</h2>
+        <p class="text-slate-600 max-w-2xl mx-auto">Meet our team of professional real estate agents</p>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Agent 1 -->
+        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition">
+          <div class="h-64 bg-[url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+          <div class="p-6 text-center">
+            <h3 class="font-bold text-lg text-primary mb-1">Amina Okafor</h3>
+            <p class="text-slate-600 mb-4">Senior Agent</p>
+            <div class="flex justify-center gap-4">
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-twitter"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fas fa-envelope"></i></a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Agent 2 -->
+        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition">
+          <div class="h-64 bg-[url('https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+          <div class="p-6 text-center">
+            <h3 class="font-bold text-lg text-primary mb-1">Chinedu Okonkwo</h3>
+            <p class="text-slate-600 mb-4">Luxury Specialist</p>
+            <div class="flex justify-center gap-4">
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-twitter"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fas fa-envelope"></i></a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Agent 3 -->
+        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition">
+          <div class="h-64 bg-[url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+          <div class="p-6 text-center">
+            <h3 class="font-bold text-lg text-primary mb-1">Folake Adebayo</h3>
+            <p class="text-slate-600 mb-4">Commercial Specialist</p>
+            <div class="flex justify-center gap-4">
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-twitter"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fas fa-envelope"></i></a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Agent 4 -->
+        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition">
+          <div class="h-64 bg-[url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+          <div class="p-6 text-center">
+            <h3 class="font-bold text-lg text-primary mb-1">Emeka Nwachukwu</h3>
+            <p class="text-slate-600 mb-4">Investment Advisor</p>
+            <div class="flex justify-center gap-4">
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-twitter"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#" class="text-slate-500 hover:text-accent transition"><i class="fas fa-envelope"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-primary mb-3">What Our Clients Say</h2>
+        <p class="text-slate-600 max-w-2xl mx-auto">Hear from people who found their dream homes with us</p>
+      </div>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="bg-white p-8 rounded-xl shadow-sm">
+          <div class="flex items-center gap-2 text-yellow-400 mb-4">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+          <p class="text-slate-600 mb-6">"The team at LuxuryHomes made the entire process of finding and purchasing our home seamless. Their knowledge of the market and attention to our needs was exceptional."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-[url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+            <div>
+              <h4 class="font-bold text-primary">Adeola Johnson</h4>
+              <p class="text-slate-500 text-sm">Homeowner, Banana Island</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Testimonial 2 -->
+        <div class="bg-white p-8 rounded-xl shadow-sm">
+          <div class="flex items-center gap-2 text-yellow-400 mb-4">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+          <p class="text-slate-600 mb-6">"As an investor, I appreciate how LuxuryHomes understands my portfolio needs. They've helped me acquire three properties that have appreciated significantly in value."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-[url('https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+            <div>
+              <h4 class="font-bold text-primary">Obinna Eze</h4>
+              <p class="text-slate-500 text-sm">Real Estate Investor</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Testimonial 3 -->
+        <div class="bg-white p-8 rounded-xl shadow-sm">
+          <div class="flex items-center gap-2 text-yellow-400 mb-4">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star-half-alt"></i>
+          </div>
+          <p class="text-slate-600 mb-6">"Relocating from abroad was stressful, but our agent made finding the perfect home in Lagos effortless. Their local expertise was invaluable."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-[url('https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center"></div>
+            <div>
+              <h4 class="font-bold text-primary">Ngozi Okoro</h4>
+              <p class="text-slate-500 text-sm">Expatriate Client</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-16 bg-accent text-white">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl font-bold mb-4">Ready to Find Your Dream Home?</h2>
+      <p class="text-slate-200 max-w-2xl mx-auto mb-8">Join thousands of satisfied clients who found their perfect property with LuxuryHomes</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button class="px-6 py-3 bg-white text-accent rounded-lg font-bold hover:bg-slate-100 transition">
+          Browse Properties
+        </button>
+        <button class="px-6 py-3 bg-transparent border-2 border-white text-white rounded-lg font-bold hover:bg-white/10 transition">
+          Contact Agent
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <h2 class="text-3xl font-bold text-primary mb-4">Get In Touch</h2>
+          <p class="text-slate-600 mb-8">Have questions about a property or need assistance? Our team is here to help.</p>
+          
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                <i class="fas fa-map-marker-alt text-xl"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-primary mb-1">Our Office</h4>
+                <p class="text-slate-600">123 Real Estate Avenue, Victoria Island, Lagos</p>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                <i class="fas fa-phone-alt text-xl"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-primary mb-1">Call Us</h4>
+                <p class="text-slate-600">+234 812 345 6789<br>Mon-Fri: 9am - 6pm</p>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                <i class="fas fa-envelope text-xl"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-primary mb-1">Email Us</h4>
+                <p class="text-slate-600">info@luxuryhomes.com<br>sales@luxuryhomes.com</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-slate-50 p-8 rounded-xl">
+          <h3 class="text-xl font-bold text-primary mb-6">Send Us a Message</h3>
+          <form class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+                <input type="text" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                <input type="email" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+              <input type="tel" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Subject</label>
+              <input type="text" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Message</label>
+              <textarea rows="4" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition"></textarea>
+            </div>
+            
+            <button type="submit" class="w-full px-6 py-3 bg-accent text-white rounded-lg font-bold hover:bg-purple-700 transition">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map Section -->
+  <div class="h-96 w-full bg-slate-200">
+    <div id="map" class="h-full w-full"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white font-bold">
+              <i class="fas fa-home"></i>
+            </div>
+            <h3 class="text-xl font-bold">LuxuryHomes</h3>
+          </div>
+          <p class="text-slate-300 mb-4">Finding your dream home since 2010. We specialize in luxury properties across Nigeria.</p>
+          <div class="flex gap-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-accent flex items-center justify-center transition">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-accent flex items-center justify-center transition">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-accent flex items-center justify-center transition">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-accent flex items-center justify-center transition">
+              <i class="fab fa-linkedin-in"></i>
+            </a>
+          </div>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-bold mb-4">Quick Links</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Home</a></li>
+            <li><a href="#properties" class="text-slate-300 hover:text-white transition">Properties</a></li>
+            <li><a href="#locations" class="text-slate-300 hover:text-white transition">Locations</a></li>
+            <li><a href="#agents" class="text-slate-300 hover:text-white transition">Agents</a></li>
+            <li><a href="#contact" class="text-slate-300 hover:text-white transition">Contact</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-bold mb-4">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Property Sales</a></li>
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Property Rentals</a></li>
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Property Valuation</a></li>
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Investment Advice</a></li>
+            <li><a href="#" class="text-slate-300 hover:text-white transition">Property Management</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-bold mb-4">Newsletter</h4>
+          <p class="text-slate-300 mb-4">Subscribe to get updates on new properties and market insights.</p>
+          <form class="flex">
+            <input type="email" placeholder="Your email" class="flex-1 px-4 py-3 rounded-l-lg focus:outline-none text-slate-800">
+            <button type="submit" class="px-4 py-3 bg-accent rounded-r-lg hover:bg-purple-700 transition">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      
+      <div class="border-t border-slate-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <p class="text-slate-400">© <span id="year"></span> LuxuryHomes. All rights reserved.</p>
+        <div class="flex gap-4 mt-4 md:mt-0">
+          <a href="#" class="text-slate-400 hover:text-white transition">Privacy Policy</a>
+          <a href="#" class="text-slate-400 hover:text-white transition">Terms of Service</a>
+          <a href="#" class="text-slate-400 hover:text-white transition">Sitemap</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Property Modal -->
+  <div id="propertyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    
+    <div class="relative bg-white rounded-2xl w-full max-w-6xl max-h-[90vh] overflow-auto">
+      <button id="closeModal" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center hover:bg-slate-100 transition">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <!-- Image Gallery -->
+        <div class="relative h-full min-h-[400px]">
+          <div class="sticky top-0 h-full">
+            <div class="image-carousel flex overflow-x-auto snap-mandatory snap-x h-full w-full">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Property Image 1" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Property Image 2" class="flex-none w-full h-full object-cover">
+              <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Property Image 3" class="flex-none w-full h-full object-cover">
+            </div>
+            
+            <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
+              <button class="w-3 h-3 rounded-full bg-white/80 hover:bg-white transition"></button>
+              <button class="w-3 h-3 rounded-full bg-white/30 hover:bg-white/80 transition"></button>
+              <button class="w-3 h-3 rounded-full bg-white/30 hover:bg-white/80 transition"></button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Property Details -->
+        <div class="p-8">
+          <h2 class="text-3xl font-bold text-primary mb-2">Luxury Villa in Banana Island</h2>
+          <p class="text-slate-600 mb-6">Banana Island, Lagos</p>
+          
+          <div class="flex items-center gap-4 mb-6">
+            <span class="text-2xl font-bold text-accent">₦450,000,000</span>
+            <span class="px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-medium">For Sale</span>
+          </div>
+          
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-50 p-3 rounded-lg text-center">
+              <div class="text-slate-500 mb-1"><i class="fas fa-bed"></i></div>
+              <div class="font-medium">5 Beds</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg text-center">
+              <div class="text-slate-500 mb-1"><i class="fas fa-bath"></i></div>
+              <div class="font-medium">6 Baths</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg text-center">
+              <div class="text-slate-500 mb-1"><i class="fas fa-ruler-combined"></i></div>
+              <div class="font-medium">850 sqm</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg text-center">
+              <div class="text-slate-500 mb-1"><i class="fas fa-car"></i></div>
+              <div class="font-medium">4 Parking</div>
+            </div>
+          </div>
+          
+          <h3 class="text-xl font-bold text-primary mb-4">Description</h3>
+          <p class="text-slate-600 mb-6">This magnificent 5-bedroom villa is located in the exclusive Banana Island neighborhood. The property features a private swimming pool, landscaped garden, and smart home technology. The villa includes a home theater, gym, and staff quarters with 24/7 security and concierge services available.</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div>
+              <h4 class="font-bold text-primary mb-2">Details</h4>
+              <ul class="space-y-2 text-slate-600">
+                <li class="flex justify-between"><span>Property Type:</span> <span class="font-medium">Villa</span></li>
+                <li class="flex justify-between"><span>Year Built:</span> <span class="font-medium">2020</span></li>
+                <li class="flex justify-between"><span>Furnishing:</span> <span class="font-medium">Fully Furnished</span></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-bold text-primary mb-2">Amenities</h4>
+              <ul class="space-y-2 text-slate-600">
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Swimming Pool</li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Gym</li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Security</li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> Smart Home</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="mb-8">
+            <h4 class="font-bold text-primary mb-2">Location</h4>
+            <div id="modalMap" class="h-48 rounded-lg overflow-hidden bg-slate-200"></div>
+          </div>
+          
+          <div class="flex flex-col sm:flex-row gap-4">
+            <button class="flex-1 py-3 bg-accent text-white rounded-lg font-bold hover:bg-purple-700 transition flex items-center gap-2 justify-center">
+              <i class="fas fa-phone-alt"></i> Contact Agent
+            </button>
+            <button class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-primary rounded-lg font-bold transition flex items-center gap-2 justify-center">
+              <i class="fas fa-calendar-alt"></i> Schedule Visit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // Initialize main map
+    function initMap() {
+      const map = L.map('map').setView([6.5244, 3.3792], 12);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+      
+      // Add markers for properties
+      const properties = [
+        {
+          lat: 6.4464,
+          lng: 3.4250,
+          title: "Luxury Villa in Banana Island",
+          price: "₦450,000,000"
+        },
+        {
+          lat: 6.4365,
+          lng: 3.4626,
+          title: "Modern Apartment in Lekki",
+          price: "₦65,000,000"
+        },
+        {
+          lat: 6.4527,
+          lng: 3.4350,
+          title: "Terrace House in Ikoyi",
+          price: "₦180,000,000"
+        }
+      ];
+      
+      properties.forEach(property => {
+        L.marker([property.lat, property.lng]).addTo(map)
+          .bindPopup(`<b>${property.title}</b><br>${property.price}`);
+      });
+    }
+    
+    // Initialize modal map
+    function initModalMap() {
+      const modalMap = L.map('modalMap').setView([6.4464, 3.4250], 15);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(modalMap);
+      
+      L.marker([6.4464, 3.4250]).addTo(modalMap)
+        .bindPopup("<b>Luxury Villa in Banana Island</b>")
+        .openPopup();
+    }
+    
+    // Modal functionality
+    function setupModal() {
+      const modal = document.getElementById('propertyModal');
+      const closeBtn = document.getElementById('closeModal');
+      const viewButtons = document.querySelectorAll('.property-card button');
+      
+      // Open modal when clicking view buttons
+      viewButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          initModalMap();
+        });
+      });
+      
+      // Close modal
+      closeBtn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      });
+      
+      // Close when clicking backdrop
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+    }
+    
+    // Mobile menu toggle
+    function setupMobileMenu() {
+      const menuButton = document.getElementById('mobile-menu-button');
+      const mobileMenu = document.getElementById('mobile-menu');
+      
+      menuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+    
+    // Image carousel navigation
+    function setupImageCarousels() {
+      const carousels = document.querySelectorAll('.image-carousel');
+      
+      carousels.forEach(carousel => {
+        const images = carousel.querySelectorAll('img');
+        const dots = carousel.parentElement.querySelectorAll('button');
+        
+        if (dots.length > 0) {
+          dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+              images[index].scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center'
+              });
+            });
+          });
+        }
+      });
+    }
+    
+    // Set current year in footer
+    function setCurrentYear() {
+      document.getElementById('year').textContent = new Date().getFullYear();
+    }
+    
+    // Initialize everything when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      setupModal();
+      setupMobileMenu();
+      setupImageCarousels();
+      setCurrentYear();
+    });
+  </script>
+</body>
+</html>
